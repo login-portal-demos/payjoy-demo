@@ -178,7 +178,7 @@ if(name){document.getElementById('name').textContent=name;document.getElementByI
 
 function renderAuth(){
   const en=lang==="en";const d=document.getElementById('authD'),c=document.getElementById('chips');c.innerHTML="";
-  if(!claims){d.textContent=en?"No live session found. Showing sample data.":"No se encontró sesión activa. Mostrando datos de ejemplo.";return;}
+  const tt=document.querySelector('[data-t=authT]');if(!claims){tt.textContent=en?"Not signed in":"Sin sesión activa";d.textContent=en?"Sign in through the demo link to see a live PingOne session. Showing sample data.":"Inicia sesión con el link de la demo para ver una sesión real de PingOne. Mostrando datos de ejemplo.";document.querySelector('.auth .ic').textContent="!";return;}
   const amr=claims.amr||[];const L=[];
   const map={pwd:en?"Password":"Contraseña",email:en?"Email code":"Código por email",sms:"SMS",fido:en?"Passkey / Face ID":"Passkey / Face ID",fido2:"Passkey / Face ID",passkey:"Passkey",mfa:en?"Multi-factor":"Multifactor",otp:en?"One-time code":"Código único",whatsapp:"WhatsApp"};
   amr.forEach(a=>{const k=String(a).toLowerCase();L.push(map[k]||a)});
