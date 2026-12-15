@@ -112,7 +112,7 @@
    <div class="menu" id="menu" role="menu">
     <div class="mh"><div class="av" id="av2">M</div><div><b id="mName">María</b><small id="mMail"></small></div></div>
     <button class="mi" role="menuitem" data-go="profile"><span class="mic">&#9786;</span><span><span data-t="mu1">Mi perfil</span><small data-t="mu1s">Nombre, email y teléfono</small></span></button>
-    <button class="mi" role="menuitem" data-go="passkey"><span class="mic">&#9919;</span><span><span data-t="mu2">Passkeys y Face ID</span><small data-t="mu2s">Entra sin código ni contraseña</small></span></button>
+    <button class="mi" role="menuitem" data-go="passkey"><span class="mic">&#9919;</span><span><span data-t="mu2">Passkeys</span><small data-t="mu2s">Entra sin código ni contraseña</small></span></button>
     <button class="mi" role="menuitem" data-go="mfa"><span class="mic">&#10003;</span><span><span data-t="mu3">Métodos de verificación</span><small data-t="mu3s">Email, app autenticadora y más</small></span></button>
     <button class="mi" role="menuitem" data-go="password"><span class="mic">&#9679;</span><span><span data-t="mu4">Cambiar contraseña</span><small data-t="mu4s">Actualiza tu contraseña</small></span></button>
     <button class="mi" role="menuitem" data-go="sessions"><span class="mic">&#9636;</span><span><span data-t="mu5">Dispositivos y sesiones</span><small data-t="mu5s">Revisa dónde iniciaste sesión</small></span></button>
@@ -131,7 +131,7 @@
   <div class="auth">
     <div class="ic">✓</div>
     <div><div class="t" data-t="authT">Sesión verificada</div><div class="d" id="authD">-</div></div>
-    <div class="chips" id="chips"></div><a href="#" id="addPk" style="font-size:14px;font-weight:700;color:var(--g);white-space:nowrap" data-t="addPk">Agregar passkey o Face ID</a>
+    <div class="chips" id="chips"></div><a href="#" id="addPk" style="font-size:14px;font-weight:700;color:var(--g);white-space:nowrap" data-t="addPk">Agregar passkey (Face ID / Touch ID)</a>
   </div>
 
   <div class="grid">
@@ -214,7 +214,7 @@
       <h2 data-t="sM">Métodos de verificación</h2>
       <div id="devList"><div class="load" data-t="sLoad">Cargando…</div></div>
       <div class="addrow">
-        <button class="btn g" id="addPasskey" data-t="sAddPk">Agregar passkey o Face ID</button>
+        <button class="btn g" id="addPasskey" data-t="sAddPk">Agregar passkey (Face ID / Touch ID)</button>
         <button class="btn l" id="addOther" data-t="sAddOther">Agregar otro método</button>
       </div>
       <div class="pinghint"><i></i><span data-t="sPopHint">Agregar un método abre una ventana segura de PingOne.</span></div>
