@@ -195,7 +195,17 @@
     .dev{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
     .dev:last-child{border-bottom:none}
     .dev .di{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
-    .dev .dt{flex:1;min-width:0}.dev .dt b{display:block}.dev .dt small{color:var(--muted);font-size:13px;word-break:break-all}
+    .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;cursor:pointer;font:inherit;color:inherit}
+.opt:hover{border-color:var(--g)}.opt b{display:block}.opt small{color:var(--muted);font-size:13px}
+.oi{width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.qrw{display:flex;justify-content:center;margin:10px 0}.qrw img{width:200px;height:200px;image-rendering:pixelated}
+#totpKey{font-size:13px;word-break:break-all}.oapp{display:none;text-align:center;text-decoration:none}
+@media (pointer:coarse){.oapp{display:block}}
+.dacts{display:flex;gap:4px;align-items:center;flex:none}
+.mk{background:none;border:none;color:var(--g2);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:8px 6px;min-height:40px}
+.dev .dt small{word-break:normal;overflow-wrap:anywhere}
+@media (max-width:560px){.dev{flex-wrap:wrap}.dacts{width:100%;justify-content:flex-end}}
+.dev .dt{flex:1;min-width:0}.dev .dt b{display:block}.dev .dt small{color:var(--muted);font-size:13px;word-break:break-all}
     .tag{font-size:11px;font-weight:800;background:var(--soft);color:var(--g2);padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
     .tag.warn{background:#fff3d6;color:#8a5a00}
     .rm{background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:#a1261e;cursor:pointer;min-height:40px}
@@ -217,7 +227,7 @@
         <button class="btn g" id="addPasskey" data-t="sAddPk">Agregar passkey (Face ID / Touch ID)</button>
         <button class="btn l" id="addOther" data-t="sAddOther">Agregar otro método</button>
       </div>
-      <div class="pinghint"><i></i><span data-t="sPopHint">Agregar un método abre una ventana segura de PingOne.</span></div>
+      <div class="pinghint"><i></i><span data-t="sPopHint">Agregar una passkey abre una página segura de PingOne.</span></div>
     </div>
     <div class="card" id="s-profile">
       <h2 data-t="sP">Mi perfil</h2>
@@ -247,7 +257,17 @@
   </div>
 </main>
 
-<div class="modal" id="m-pop"><div class="box"><h3 data-t="popT">Completa el paso en la ventana segura</h3><p class="sub" data-t="popD">Abrimos una ventana de PingOne para registrar tu método. Cuando termines, ciérrala y actualizaremos esta lista.</p><div class="btns"><button class="btn g" id="popDone" data-t="popDone">Listo, actualizar</button><button class="btn l" id="popReopen" data-t="popReopen">Abrir de nuevo</button></div></div></div>
+<div class="modal" id="m-pop"><div class="box"><h3 data-t="popT">Completa el paso en PingOne</h3><p class="sub" data-t="popD">Abrimos una página segura de PingOne para registrar tu passkey. Cuando termines, regresa a esta pestaña y actualizaremos la lista.</p><div class="btns"><button class="btn g" id="popDone" data-t="popDone">Listo, actualizar</button><button class="btn l" id="popReopen" data-t="popReopen">Abrir de nuevo</button></div></div></div>
+<div class="modal" id="m-add"><div class="box">
+<h3 data-t="aT">Agregar un método</h3><p class="sub" id="addD" data-t="aD">Elige cómo quieres verificar que eres tú.</p>
+<div id="addChoose"><button class="opt" id="optEmail" type="button"><span class="oi">&#9993;</span><span><b data-t="aEm">Código por email</b><small data-t="aEmS">Te enviamos un código cuando inicias sesión</small></span></button>
+<button class="opt" id="optTotp" type="button"><span class="oi">#</span><span><b data-t="aTo">App autenticadora</b><small data-t="aToS">Google Authenticator, Microsoft Authenticator y otras</small></span></button></div>
+<form id="addEmailF" hidden><label class="fld"><span data-t="aEmL">Email</span><input id="aEmail" type="email" required autocomplete="email"></label><div class="btns"><button class="btn g" data-t="aSend">Enviar código</button></div></form>
+<div id="addTotpF" hidden><div class="qrw"><img id="qrImg" alt="QR"></div><a class="btn l oapp" id="totpOpen" data-t="aOpen">Abrir app autenticadora</a><p class="sub small"><span data-t="aKey">Clave de configuración:</span> <code id="totpKey"></code></p></div>
+<form id="addOtpF" hidden><label class="fld"><span data-t="aCode">Código de verificación</span><input id="aOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label><div class="btns"><button class="btn g" data-t="aVerify">Verificar y agregar</button></div></form>
+<div class="msg" id="addMsg"></div>
+<div class="btns"><button class="btn l" id="addCancel" type="button" data-t="cancel">Cancelar</button></div>
+</div></div>
 <div class="modal" id="m-del"><div class="box"><h3 data-t="delT">¿Quitar este método?</h3><p class="sub" id="delD"></p><div class="btns"><button class="btn g" id="delYes" style="background:#a1261e" data-t="delYes">Quitar</button><button class="btn l" data-close data-t="cancel">Cancelar</button></div></div></div>
 
 <footer data-t="foot">Demo conceptual. Datos de cuenta ficticios. La sesión y el inicio de sesión son reales en PingOne.</footer>
@@ -260,6 +280,7 @@
 
 <div class="modal" id="m-step"><div class="box"><h3 data-t="stepT">Confirma que eres tú</h3><p class="sub" data-t="stepD">Por tu seguridad, vuelve a iniciar sesión antes de cambiar tu contraseña o quitar un método de verificación.</p><div class="btns"><button class="btn g" id="stepGo" data-t="stepGo">Confirmar identidad</button><button class="btn l" data-close data-t="cancel">Cancelar</button></div></div></div>
 <div class="modal" id="m-tech"><div class="box" style="max-width:620px"><h3 data-t="techH">Detalle técnico</h3><p class="sub" style="color:var(--g);font-weight:700" data-t="techV">Firma del ID token verificada con las llaves públicas de PingOne (JWKS). Flujo Auth Code + PKCE.</p><table id="techTbl" style="margin-top:10px;font-size:14px;border-collapse:collapse"></table><div class="btns"><button class="btn g" data-close data-t="close">Cerrar</button></div></div></div>
+<script src="qrcode.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
