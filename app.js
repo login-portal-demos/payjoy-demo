@@ -108,7 +108,7 @@ async function loadDevices(){
   const box=$('devList');box.innerHTML='<div class="load">'+tx('Cargando…','Loading…')+'</div>';
   try{
     const j=await api('/users/'+uid+'/devices');
-    const list=(j&&j._embedded&&j._embedded.devices)||[];
+    const list=((j&&j._embedded&&j._embedded.devices)||[]).filter(d=>!d.status||d.status==='ACTIVE');
     box.innerHTML='';
     if(!list.length){box.innerHTML='<div class="load">'+tx('Aún no tienes métodos de verificación.','No verification methods yet.')+'</div>';return;}
     list.forEach((d,i)=>{
@@ -124,9 +124,10 @@ async function loadDevices(){
       const when=d.createdAt?new Date(d.createdAt).toLocaleDateString(L()?'en-US':'es-MX',{dateStyle:'medium'}):'';
       sm.textContent=[detail,when?tx('Agregado ','Added ')+when:''].filter(Boolean).join(' · ');
       t.append(b,sm);
-      const rm=document.createElement('button');rm.className='rm';rm.textContent=tx('Quitar','Remove');
-      rm.onclick=()=>askDelete(d,b.firstChild.textContent);
-      row.append(ic,t,rm);box.appendChild(row);
+      row.append(ic,t);
+      if(i>0&&list.length>1){const rm=document.createElement('button');rm.className='rm';rm.textContent=tx('Quitar','Remove');rm.onclick=()=>askDelete(d,b.firstChild.textContent);row.appendChild(rm);}
+      box.appendChild(row);
+      if(i===list.length-1){const n=document.createElement('div');n.className='load';n.textContent=tx('Tu método predeterminado no se puede quitar. Siempre necesitas al menos una forma de iniciar sesión.','Your default method cannot be removed. You always need at least one way to sign in.');box.appendChild(n);}
     });
   }catch(e){box.innerHTML='';const m=document.createElement('div');m.className='msg err';m.textContent=tx('No se pudieron cargar tus métodos: ','Could not load your methods: ')+e.message;box.appendChild(m);}
 }
