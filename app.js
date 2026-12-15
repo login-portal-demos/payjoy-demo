@@ -7,7 +7,7 @@ function setLang(l){lang=l;const d=l==="en"?T.en:ES;document.querySelectorAll('[
 document.getElementById('lang').onclick=()=>setLang(lang==="es"?"en":"es");
 
 function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)));}
-const ENV="a680dffa-ba42-403d-93d9-ade8ba254b43", HOME="https://danielxohara-cyber.github.io/payjoy-demo/", CLIENT_ID="bc1a24e5-2be1-46a4-b0c9-fa46a86860cd";
+const ENV="a680dffa-ba42-403d-93d9-ade8ba254b43", HOME="https://login-portal-demos.github.io/payjoy-demo/", CLIENT_ID="bc1a24e5-2be1-46a4-b0c9-fa46a86860cd";
 const AS="https://auth.pingone.com/"+ENV+"/as";
 const SCOPES="openid profile email p1:read:user p1:update:user p1:read:device p1:delete:device p1:update:device p1:reset:userPassword p1:read:sessions p1:delete:sessions";
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}},clear:()=>{try{sessionStorage.clear()}catch(e){}}};
