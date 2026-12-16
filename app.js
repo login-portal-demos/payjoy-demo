@@ -13,9 +13,13 @@ const SCOPES="openid profile email p1:create:device p1:read:user p1:update:user 
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}},clear:()=>{try{sessionStorage.clear()}catch(e){}}};
 function rnd(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 async function sha256b64u(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function txSweep(){try{const now=Date.now();Object.keys(localStorage).filter(k=>k.indexOf('pj_tx_')===0).forEach(k=>{let t=0;try{t=JSON.parse(localStorage.getItem(k)).t}catch(e){}if(!t||now-t>15*60*1000)localStorage.removeItem(k);});}catch(e){}}
 async function startLogin(opt){opt=opt||{};
   const ver=rnd(48),state=rnd(24),nonce=rnd(24);
-  ss.clear();ss.set('pj_ver',ver);ss.set('pj_state',state);ss.set('pj_nonce',nonce);if(opt.ret)ss.set('pj_ret',opt.ret);
+  const keepRetry=ss.get('pj_retry');ss.clear();if(keepRetry)ss.set('pj_retry',keepRetry);txSweep();
+  ss.set('pj_ver',ver);ss.set('pj_state',state);ss.set('pj_nonce',nonce);if(opt.ret)ss.set('pj_ret',opt.ret);
+  ls.set('pj_tx_'+state,JSON.stringify({ver:ver,nonce:nonce,ret:opt.ret||'',t:Date.now()}));
   const p=new URLSearchParams({client_id:CLIENT_ID,response_type:'code',scope:SCOPES,redirect_uri:HOME,state:state,nonce:nonce,code_challenge:await sha256b64u(ver),code_challenge_method:'S256',prompt:'login'});
   if(opt.stepup)p.set('max_age','0');
   location.replace(AS+'/authorize?'+p.toString());
@@ -37,12 +41,15 @@ async function verifyIdToken(t,nonce){
 }
 async function handleCallback(qs){
   if(qs.get('error'))throw new Error(qs.get('error_description')||qs.get('error'));
-  const st=ss.get('pj_state'),ver=ss.get('pj_ver'),nonce=ss.get('pj_nonce');
-  if(!st||qs.get('state')!==st)throw new Error('state');
+  const rs=qs.get('state')||'';let tx=null;try{tx=JSON.parse(ls.get('pj_tx_'+rs)||'null')}catch(e){}
+  if(tx&&Date.now()-tx.t>15*60*1000)tx=null;
+  if(!tx&&rs&&rs===ss.get('pj_state'))tx={ver:ss.get('pj_ver'),nonce:ss.get('pj_nonce'),ret:ss.get('pj_ret')||''};
+  if(!rs||!tx){const e=new Error('state');e.code='state';throw e;}
+  ls.del('pj_tx_'+rs);const ver=tx.ver,nonce=tx.nonce;if(tx.ret)ss.set('pj_ret',tx.ret);
   const r=await fetch(AS+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code:qs.get('code'),redirect_uri:HOME,client_id:CLIENT_ID,code_verifier:ver})});
   const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||('token '+r.status));
   const c=await verifyIdToken(j.id_token,nonce);
-  const ret=ss.get('pj_ret');ss.clear();
+  const ret=ss.get('pj_ret');ss.clear();txSweep();
   ss.set('pj_claims',JSON.stringify(c));ss.set('pj_idt',j.id_token);ss.set('pj_at',j.access_token);ss.set('pj_verified','1');if(ret)ss.set('pj_open',ret);
 }
 const qs0=new URLSearchParams(location.search);
@@ -52,10 +59,13 @@ function valid(c){return c&&c.exp&&c.exp*1000>Date.now()&&ss.get('pj_verified')=
 function toLogin(o){startLogin(o);}
 if(CALLBACK){
   handleCallback(qs0).then(()=>location.replace(HOME)).catch(e=>{
+    if(e.code==='state'){let c=null;try{c=JSON.parse(ss.get('pj_claims')||'null')}catch(x){}
+      if(valid(c)){location.replace(HOME);return;}
+      const lastTry=+(ss.get('pj_retry')||0);if(Date.now()-lastTry>120000){ss.set('pj_retry',String(Date.now()));startLogin();return;}}
     ss.clear();document.body.style.visibility='visible';
     document.body.innerHTML='';const d=document.createElement('div');d.style.cssText='max-width:520px;margin:80px auto;font:16px system-ui;padding:20px';
     const h=document.createElement('h2');h.textContent='No pudimos completar el inicio de sesión / Sign-in could not be completed';
-    const p=document.createElement('p');p.textContent='('+e.message+')';const b=document.createElement('button');b.textContent='Intentar de nuevo / Try again';b.onclick=()=>startLogin();
+    const p=document.createElement('p');p.textContent=e.code==='state'?'Tu inicio de sesión expiró o se abrió en otra pestaña. / Your sign-in expired or opened in another tab.':'('+e.message+')';const b=document.createElement('button');b.textContent='Intentar de nuevo / Try again';b.onclick=()=>startLogin();
     d.append(h,p,b);document.body.appendChild(d);});
 }else{
   try{claims=JSON.parse(ss.get('pj_claims')||'null')}catch(e){}
