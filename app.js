@@ -249,7 +249,7 @@ av.onclick=e=>{e.stopPropagation();setMenu(!menu.classList.contains('on'));};
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);av.focus();}});
 menu.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMenu(false);openSec(b.dataset.go);});
-document.getElementById('logout2').onclick=()=>document.getElementById('logout').click();document.getElementById('addPk').onclick=goSec;
+document.getElementById('logout2').onclick=()=>document.getElementById('logout').click();document.getElementById('addPk').style.display='none';
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.open).classList.add('on'));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
 document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('on')});
