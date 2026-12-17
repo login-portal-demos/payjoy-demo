@@ -155,7 +155,7 @@ function openPop(){
   $('m-pop').classList.add('on');
   clearInterval(popTimer);popTimer=setInterval(()=>{if(!popWin||popWin.closed){clearInterval(popTimer);$('m-pop').classList.remove('on');loadDevices();}},800);
 }
-$('addPasskey').onclick=openPop;$('addOther').onclick=openAdd;$('popReopen').onclick=openPop;
+$('addPasskey').style.display='none';$('addOther').onclick=openAdd;$('popReopen').onclick=openPop;
 async function makeDefault(id,list,btn){btn.disabled=true;
   const order=[id].concat(list.map(x=>x.id).filter(x=>x!==id)).map(x=>({id:x}));
   try{await api('/users/'+uid+'/devices',{method:'POST',headers:{'Content-Type':'application/vnd.pingidentity.devices.reorder+json'},body:JSON.stringify({order})});loadDevices();}
