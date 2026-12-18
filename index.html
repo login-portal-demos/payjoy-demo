@@ -127,7 +127,7 @@
     <div class="mh"><div class="av" id="av2">M</div><div><b id="mName">María</b><small id="mMail"></small></div></div>
     <button class="mi" role="menuitem" data-go="profile"><span class="mic">&#9786;</span><span><span data-t="mu1">Mi perfil</span><small data-t="mu1s">Nombre, email y teléfono</small></span></button>
     <button class="mi" role="menuitem" data-go="passkey"><span class="mic">&#9919;</span><span><span data-t="mu2">Passkeys</span><small data-t="mu2s">Entra sin código ni contraseña</small></span></button>
-    <button class="mi" role="menuitem" data-go="mfa"><span class="mic">&#10003;</span><span><span data-t="mu3">Métodos de verificación</span><small data-t="mu3s">Email, app autenticadora y más</small></span></button>
+    <button class="mi" role="menuitem" data-go="mfa"><span class="mic">&#10003;</span><span><span data-t="mu3">Métodos de verificación</span><small data-t="mu3s">SMS, WhatsApp, email y más</small></span></button>
     <button class="mi" role="menuitem" data-go="password"><span class="mic">&#9679;</span><span><span data-t="mu4">Cambiar contraseña</span><small data-t="mu4s">Actualiza tu contraseña</small></span></button>
     <button class="mi" role="menuitem" data-go="sessions"><span class="mic">&#9636;</span><span><span data-t="mu5">Dispositivos y sesiones</span><small data-t="mu5s">Revisa dónde iniciaste sesión</small></span></button>
     <div class="msep"></div>
@@ -284,7 +284,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <div class="modal" id="m-pop"><div class="box"><h3 data-t="popT">Completa el paso en PingOne</h3><p class="sub" data-t="popD">Abrimos una página segura de PingOne para registrar tu passkey. Cuando termines, regresa a esta pestaña y actualizaremos la lista.</p><div class="btns"><button class="btn g" id="popDone" data-t="popDone">Listo, actualizar</button><button class="btn l" id="popReopen" data-t="popReopen">Abrir de nuevo</button></div></div></div>
 <div class="modal" id="m-add"><div class="box">
 <h3 data-t="aT">Agregar un método</h3><p class="sub" id="addD" data-t="aD">Elige cómo quieres verificar que eres tú.</p>
-<div id="addChoose"><button class="opt" id="optEmail" type="button"><span class="oi">&#9993;</span><span><b data-t="aEm">Código por email</b><small data-t="aEmS">Te enviamos un código cuando inicias sesión</small></span></button>
+<div id="addChoose"><button class="opt" type="button" disabled style="opacity:.5;cursor:default"><span class="oi">W</span><span><b data-t="aWa">WhatsApp</b><small data-t="aWaS">Próximamente en esta demo</small></span></button><button class="opt" id="optEmail" type="button"><span class="oi">&#9993;</span><span><b data-t="aEm">Código por email</b><small data-t="aEmS">Te enviamos un código cuando inicias sesión</small></span></button>
 <button class="opt" id="optTotp" type="button"><span class="oi">#</span><span><b data-t="aTo">App autenticadora</b><small data-t="aToS">Google Authenticator, Microsoft Authenticator y otras</small></span></button></div>
 <form id="addEmailF" hidden><label class="fld"><span data-t="aEmL">Email</span><input id="aEmail" type="email" required autocomplete="email"></label><div class="btns"><button class="btn g" data-t="aSend">Enviar código</button></div></form>
 <div id="addTotpF" hidden><div class="qrw"><img id="qrImg" alt="QR"></div><a class="btn l oapp" id="totpOpen" data-t="aOpen">Abrir app autenticadora</a><p class="sub small"><span data-t="aKey">Clave de configuración:</span> <code id="totpKey"></code></p></div>
@@ -307,6 +307,6 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <div class="modal" id="m-step"><div class="box"><h3 data-t="stepT">Confirma que eres tú</h3><p class="sub" data-t="stepD">Por tu seguridad, vuelve a iniciar sesión antes de cambiar tu contraseña o quitar un método de verificación.</p><div class="btns"><button class="btn g" id="stepGo" data-t="stepGo">Confirmar identidad</button><button class="btn l" data-close data-t="cancel">Cancelar</button></div></div></div>
 <div class="modal" id="m-tech"><div class="box" style="max-width:620px"><h3 data-t="techH">Detalle técnico</h3><p class="sub" style="color:var(--g);font-weight:700" data-t="techV">Firma del ID token verificada con las llaves públicas de PingOne (JWKS). Flujo Auth Code + PKCE.</p><table id="techTbl" style="margin-top:10px;font-size:14px;border-collapse:collapse"></table><div class="btns"><button class="btn g" data-close data-t="close">Cerrar</button></div></div></div>
 <script src="qrcode.js"></script>
-<script src="app.js?v=20261217e"></script>
+<script src="app.js?v=20261218a"></script>
 </body>
 </html>
