@@ -131,8 +131,11 @@ async function loadDevices(){
     const j=await api('/users/'+uid+'/devices');
     const list=((j&&j._embedded&&j._embedded.devices)||[]).filter(d=>!d.status||d.status==='ACTIVE');
     box.innerHTML='';
-    if(DEMO!=='sms'){const fr=document.createElement('div');fr.className='dev';const fi=document.createElement('div');fi.className='di';fi.textContent='☺';const ft=document.createElement('div');ft.className='dt';const fb=document.createElement('b');fb.textContent=tx('Rostro (PingOne Recognize)','Face (PingOne Recognize)');const fs=document.createElement('small');fs.textContent=tx('Inicia sesión con tu rostro, sin código. Se activa al crear tu cuenta y tu foto nunca se guarda.','Sign in with your face, no code. Turned on when you create your account, and your photo is never stored.');ft.append(fb,fs);fr.append(fi,ft);box.appendChild(fr);}
-    if(!list.length){box.innerHTML='<div class="load">'+tx('Aún no tienes métodos de verificación.','No verification methods yet.')+'</div>';return;}
+    let ph='';try{const u=await api('/users/'+uid);ph=u.mobilePhone||(/^\+/.test(u.username||'')?u.username:'');}catch(e){}
+    const syn=(icn,ttl,sub)=>{const r=document.createElement('div');r.className='dev';const i=document.createElement('div');i.className='di';i.textContent=icn;const t=document.createElement('div');t.className='dt';const b=document.createElement('b');b.textContent=ttl;const s=document.createElement('small');s.textContent=sub;t.append(b,s);r.append(i,t);box.appendChild(r);};
+    if(ph&&!list.some(d=>d.type==='SMS'))syn('SMS',tx('Código por SMS','SMS code'),ph.replace(/^(\+\d{2})\d+(\d{4})$/,'$1 ••• ••• $2')+' · '+tx('Te enviamos un código al iniciar sesión','We text you a code when you sign in'));
+    if(DEMO!=='sms')syn('☺',tx('Rostro (PingOne Recognize)','Face (PingOne Recognize)'),tx('Inicia sesión con tu rostro, sin código. Se activa al crear tu cuenta y tu foto nunca se guarda.','Sign in with your face, no code. Turned on when you create your account, and your photo is never stored.'));
+    if(!list.length){if(box.children.length)return;box.innerHTML='<div class="load">'+tx('Aún no tienes métodos de verificación.','No verification methods yet.')+'</div>';return;}
     list.forEach((d,i)=>{
       const meta=DEV[d.type]||['•',d.type,d.type];
       const row=document.createElement('div');row.className='dev';
@@ -167,7 +170,7 @@ function openPop(){
   $('m-pop').classList.add('on');
   clearInterval(popTimer);popTimer=setInterval(()=>{if(!popWin||popWin.closed){clearInterval(popTimer);$('m-pop').classList.remove('on');loadDevices();}},800);
 }
-$('addPasskey').style.display='none';$('addOther').onclick=openAdd;$('popReopen').onclick=openPop;
+$('addPasskey').style.display='none';{const ph=document.querySelector('.pinghint');if(ph)ph.style.display='none';}$('addOther').onclick=openAdd;$('popReopen').onclick=openPop;
 async function makeDefault(id,list,btn){btn.disabled=true;
   const order=[id].concat(list.map(x=>x.id).filter(x=>x!==id)).map(x=>({id:x}));
   try{await api('/users/'+uid+'/devices',{method:'POST',headers:{'Content-Type':'application/vnd.pingidentity.devices.reorder+json'},body:JSON.stringify({order})});loadDevices();}
@@ -202,7 +205,7 @@ $('popDone').onclick=()=>{try{popWin&&popWin.close()}catch(e){};clearInterval(po
 
 async function loadProfile(){
   $('pEmail').value=(claims&&claims.email)||'';
-  try{const u=await api('/users/'+uid);$('pGiven').value=(u.name&&u.name.given)||'';$('pFamily').value=(u.name&&u.name.family)||'';$('pEmail').value=u.email||'';$('pPhone').value=u.mobilePhone||'';}
+  try{const u=await api('/users/'+uid);$('pGiven').value=(u.name&&u.name.given)||'';$('pFamily').value=(u.name&&u.name.family)||'';$('pEmail').value=u.email||'';$('pPhone').value=u.mobilePhone||(/^\+/.test(u.username||'')?u.username:'');}
   catch(e){const m=$('profMsg');m.className='msg err';m.textContent=tx('No se pudo cargar tu perfil: ','Could not load your profile: ')+e.message;}
 }
 $('profForm').onsubmit=async e=>{e.preventDefault();const m=$('profMsg');m.className='msg';m.textContent=tx('Guardando…','Saving…');
