@@ -14,6 +14,10 @@ const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},se
 function rnd(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 async function sha256b64u(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const SMS_POLICY="3e907c326d9b0a2d48cb9d7250597810";
+const _dq=(new URLSearchParams(location.search).get('demo')||'').toLowerCase();
+if(_dq==='sms'||_dq==='future'){if(ls.get('pj_demo')!==_dq){try{sessionStorage.clear()}catch(e){}}ls.set('pj_demo',_dq);try{history.replaceState(null,'',location.pathname)}catch(e){}}
+const DEMO=ls.get('pj_demo')==='sms'?'sms':'future';
 function txSweep(){try{const now=Date.now();Object.keys(localStorage).filter(k=>k.indexOf('pj_tx_')===0).forEach(k=>{let t=0;try{t=JSON.parse(localStorage.getItem(k)).t}catch(e){}if(!t||now-t>15*60*1000)localStorage.removeItem(k);});}catch(e){}}
 async function startLogin(opt){opt=opt||{};
   const ver=rnd(48),state=rnd(24),nonce=rnd(24);
@@ -21,6 +25,7 @@ async function startLogin(opt){opt=opt||{};
   ss.set('pj_ver',ver);ss.set('pj_state',state);ss.set('pj_nonce',nonce);if(opt.ret)ss.set('pj_ret',opt.ret);
   ls.set('pj_tx_'+state,JSON.stringify({ver:ver,nonce:nonce,ret:opt.ret||'',t:Date.now()}));
   const p=new URLSearchParams({client_id:CLIENT_ID,response_type:'code',scope:SCOPES,redirect_uri:HOME,state:state,nonce:nonce,code_challenge:await sha256b64u(ver),code_challenge_method:'S256',prompt:'login'});
+  if(DEMO==='sms')p.set('acr_values',SMS_POLICY);
   if(opt.stepup)p.set('max_age','0');
   location.replace(AS+'/authorize?'+p.toString());
 }
@@ -77,15 +82,21 @@ if(name){document.getElementById('name').textContent=name;document.getElementByI
 if(name){document.getElementById('av2').textContent=name[0].toUpperCase();document.getElementById('mName').textContent=[claims.given_name,claims.family_name].filter(Boolean).join(' ')||name;}
 if(claims&&claims.email)document.getElementById('mMail').textContent=claims.email;
 
+function demoUI(en){
+  const m=document.getElementById('demoMode');if(m){m.textContent=DEMO==='sms'?(en?' · Version: SMS sign-in (requested)':' · Versión: acceso con SMS (solicitado)'):(en?' · Version: future of MFA (passkey + face)':' · Versión: el futuro del MFA (passkey + rostro)');}
+  if(DEMO==='sms'){const pk=document.querySelector('[data-go=passkey]');if(pk)pk.style.display='none';const q=document.querySelector('[data-t=q4]');if(q)q.textContent=en?'Security':'Seguridad';}
+}
 function renderAuth(){
   const en=lang==="en";const d=document.getElementById('authD'),c=document.getElementById('chips');c.innerHTML="";
-  const tt=document.querySelector('[data-t=authT]');if(!claims){tt.textContent=en?"Not signed in":"Sin sesión activa";d.textContent=en?"Sign in through the demo link to see a live PingOne session. Showing sample data.":"Inicia sesión con el link de la demo para ver una sesión real de PingOne. Mostrando datos de ejemplo.";document.querySelector('.auth .ic').textContent="!";return;}
+  const tt=document.querySelector('[data-t=authT]');if(!claims){tt.textContent=en?"Not signed in":"Sin sesión activa";d.textContent=en?"Sign in through the demo link to see a live PingOne session. Showing sample data.":"Inicia sesión con el link de la demo para ver una sesión real de PingOne. Mostrando datos de ejemplo.";document.querySelector('.auth .ic').textContent="!";demoUI(en);return;}
   const amr=claims.amr||[];const L=[];
-  const map={pwd:en?"Password":"Contraseña",email:en?"Email code":"Código por email",sms:"SMS",fido:en?"Passkey / Face ID":"Passkey / Face ID",fido2:"Passkey / Face ID",passkey:"Passkey",mfa:en?"Multi-factor":"Multifactor",otp:en?"One-time code":"Código único",whatsapp:"WhatsApp"};
+  const map={pwd:en?"Password":"Contraseña",email:en?"Email code":"Código por email",sms:"SMS",fido:en?"Passkey / Face ID":"Passkey / Face ID",fido2:"Passkey / Face ID",passkey:"Passkey",hwk:en?"Passkey (Face ID / Touch ID)":"Passkey (Face ID / Touch ID)",face:en?"Face (PingOne Recognize)":"Rostro (PingOne Recognize)",sms:en?"SMS code":"Código por SMS",mfa:en?"Multi-factor":"Multifactor",otp:en?"Email code":"Código por email",whatsapp:"WhatsApp"};
   amr.forEach(a=>{const k=String(a).toLowerCase();L.push(map[k]||a)});
   L.forEach(x=>{const s=document.createElement('span');s.className='chip';s.textContent=x;c.appendChild(s)});
   const when=claims.auth_time?new Date(claims.auth_time*1000).toLocaleString(en?'en-US':'es-MX',{dateStyle:'medium',timeStyle:'short'}):'';
-  const how=amr.some(a=>/fido|passkey/i.test(a))?(en?"with a passkey":"con passkey"):(amr.includes('mfa')?(en?"with two steps":"en dos pasos"):"");
+  const has=r=>amr.some(a=>r.test(String(a)));
+  const how=has(/^face$/i)?(en?"with your face":"con tu rostro"):has(/fido|passkey|^hwk$/i)?(en?"with a passkey":"con passkey"):has(/^sms$/i)?(en?"with a code by SMS":"con un código por SMS"):has(/^(otp|email)$/i)?(en?"with a code by email":"con un código por email"):has(/^mfa$/i)?(en?"with two steps":"en dos pasos"):"";
+  demoUI(en);
   d.textContent=(en?"Signed in "+how+" through PingOne":"Iniciaste sesión "+how+" con PingOne")+(when?" · "+when:"");
 }
 renderAuth();
@@ -120,6 +131,7 @@ async function loadDevices(){
     const j=await api('/users/'+uid+'/devices');
     const list=((j&&j._embedded&&j._embedded.devices)||[]).filter(d=>!d.status||d.status==='ACTIVE');
     box.innerHTML='';
+    if(DEMO!=='sms'){const fr=document.createElement('div');fr.className='dev';const fi=document.createElement('div');fi.className='di';fi.textContent='☺';const ft=document.createElement('div');ft.className='dt';const fb=document.createElement('b');fb.textContent=tx('Rostro (PingOne Recognize)','Face (PingOne Recognize)');const fs=document.createElement('small');fs.textContent=tx('Inicia sesión con tu rostro, sin código. Se activa al crear tu cuenta y tu foto nunca se guarda.','Sign in with your face, no code. Turned on when you create your account, and your photo is never stored.');ft.append(fb,fs);fr.append(fi,ft);box.appendChild(fr);}
     if(!list.length){box.innerHTML='<div class="load">'+tx('Aún no tienes métodos de verificación.','No verification methods yet.')+'</div>';return;}
     list.forEach((d,i)=>{
       const meta=DEV[d.type]||['•',d.type,d.type];
